@@ -28,6 +28,26 @@ page 91120 "PeritusWH Pick Patterns"
     {
         area(Processing)
         {
+            action(PeritusWHCreateCombinedPick)
+            {
+                ApplicationArea = Warehouse;
+                Caption = 'Create Combined Pick';
+                ToolTip = 'Create one warehouse pick for available shipments and assign each shipment a separate box bin. The shipment destination bins will be changed.';
+
+                trigger OnAction()
+                var
+                    CombinedPick: Codeunit "PeritusWH Combined Pick";
+                    PickNo: Code[20];
+                    ShipmentCount: Integer;
+                begin
+                    CurrPage.SaveRecord();
+                    if not Confirm(CreateCombinedPickQst, false, Rec.Code) then
+                        exit;
+                    CombinedPick.Create(Rec, PickNo, ShipmentCount);
+                    CurrPage.Update(false);
+                    Message(CombinedPickCreatedMsg, PickNo, ShipmentCount);
+                end;
+            }
             action(PeritusWHCreateDemoData)
             {
                 ApplicationArea = All;
@@ -52,6 +72,8 @@ page 91120 "PeritusWH Pick Patterns"
 
     var
         Available: Integer;
+        CreateCombinedPickQst: Label 'Create one pick for pattern %1? The shipment destination bins will be changed to box bins.', Comment = '%1 = pick pattern code';
+        CombinedPickCreatedMsg: Label 'Warehouse pick %1 was created for %2 shipment(s).', Comment = '%1 = pick number, %2 = shipment count';
 
     trigger OnAfterGetRecord()
     var

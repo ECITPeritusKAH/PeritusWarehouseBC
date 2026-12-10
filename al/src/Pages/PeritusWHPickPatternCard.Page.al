@@ -19,6 +19,7 @@ page 91125 "PeritusWH Pick Pattern Card"
                 field("Order Count"; Rec."Order Count") { ApplicationArea = All; ToolTip = 'Max orders per pick. Fewer are picked if fewer are available.'; }
                 field("Container Type"; Rec."Container Type") { ApplicationArea = All; }
                 field("License Plate Nos."; Rec."License Plate Nos.") { ApplicationArea = All; ToolTip = 'Number series used when a picker creates a license plate for this pattern.'; }
+                field("Box Zone Code"; Rec."Box Zone Code") { ApplicationArea = All; ToolTip = 'Specifies the zone for new box bins at locations with directed put-away and pick. The zone must use a shipment bin type.'; }
             }
             group(Filters)
             {

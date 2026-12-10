@@ -73,6 +73,8 @@ Type or scan an item number, barcode (GTIN) or name.
 ## Setup in Business Central (administrators)
 
 - **Pick Patterns:** In BC, search for *Pick Patterns*. A shipment matches a pattern on location, shipment method (include/exclude), zone, longest line, total weight and total volume. A value of 0 means no limit. If several patterns match, the lowest priority number wins.
+- **Combined pick in BC:** Select a pattern and choose **Create Combined Pick**. This creates one warehouse pick for up to the pattern's order count, or fewer if fewer shipments are available. Each shipment receives a separate `BOX` bin on its header and lines; existing empty, unallocated box bins are reused and missing ones are created. At locations with directed put-away and pick, set **Box Zone Code** on the pattern to a zone with a shipment bin type. The action requires all selected lines to be pickable and does not support assemble-to-order lines. The standard shipment is posted from its new box bin. This action is separate from the handheld app's batch request.
+- **Batch requests:** An operator is required when the handheld app requests a pick batch. Shipments are claimed before pick creation; if the request is interrupted, review the shipment and use **Release Pick Batch Claim** when appropriate.
 - **Demo data:** On the Pick Patterns page, choose **Create Demo Data**. It creates location `PWDEMO`, four test items with stock, five patterns and 18 released shipments for testing. Running it again adds 18 more shipments.
 - **Users:** Anyone who creates picks must be a warehouse employee at the location. The app's service user also needs a BC permission set, and a warehouse employee entry at `PWDEMO` if you use the demo data.
 

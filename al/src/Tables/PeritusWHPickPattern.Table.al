@@ -20,6 +20,7 @@ table 91120 "PeritusWH Pick Pattern"
         field(13; "To Volume"; Decimal) { Caption = 'To Volume'; MinValue = 0; }
         field(14; "Container Type"; Text[50]) { Caption = 'Container Type'; }
         field(15; "License Plate Nos."; Code[20]) { Caption = 'License Plate Nos.'; TableRelation = "No. Series"; }
+        field(16; "Box Zone Code"; Code[10]) { Caption = 'Box Zone Code'; TableRelation = Zone.Code where("Location Code" = field("Location Code")); }
     }
 
     keys

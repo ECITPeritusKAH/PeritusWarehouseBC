@@ -148,34 +148,61 @@ codeunit 91120 "PeritusWH Pick Matching"
 
         if IsNullGuid(BatchId) then
             Error('Batch id is required.');
+        if UserId = '' then
+            Error('An operator is required to claim shipments.');
         Candidates.FindSet();
         repeat
+            Header.LockTable();
             Header.Get(Candidates."No.");
-            // The pick report cannot run inside an open write transaction, so commit first.
-            Commit();
-            if not Codeunit.Run(Codeunit::"PeritusWH Create Pick Doc", Header) then begin
-                // Skip shipments that cannot be picked (e.g. already picked) and try the next one.
-                PickError := StrSubstNo(PickFailedErr, Header."No.", GetLastErrorText());
-                ClearLastError();
+            if (Header.Status <> Header.Status::Released) or
+               (Header."Location Code" <> Pattern."Location Code") or
+               (Header."PeritusWH Picked By" <> '') or
+               not Matches(Pattern, Header) or HigherPriorityMatches(Pattern, Header)
+            then
                 continue;
-            end;
-            Created += 1;
-            if Created >= Pattern."Order Count" then
-                OrdersDone := true;
-            Header.Get(Candidates."No.");
             Header."PeritusWH Batch Id" := BatchId;
             Header."PeritusWH Pattern Code" := Pattern.Code;
             Header."PeritusWH Picked By" := UserId;
             Header."PeritusWH Claimed At" := CurrentDateTime();
             Header.Modify();
-
+            // The pick report cannot run inside an open write transaction, so commit first.
+            Commit();
+            if not Codeunit.Run(Codeunit::"PeritusWH Create Pick Doc", Header) then begin
+                PickError := StrSubstNo(PickFailedErr, Header."No.", GetLastErrorText());
+                ClearLastError();
+                ActLine.Reset();
+                ActLine.SetRange("Activity Type", ActLine."Activity Type"::Pick);
+                ActLine.SetRange("Whse. Document Type", ActLine."Whse. Document Type"::Shipment);
+                ActLine.SetRange("Whse. Document No.", Header."No.");
+                if not ActLine.IsEmpty() then begin
+                    Commit();
+                    Error('%1 A pick was created; review it and release the batch claim if necessary.', PickError);
+                end;
+                Header.Get(Candidates."No.");
+                if Header."PeritusWH Batch Id" = BatchId then begin
+                    Clear(Header."PeritusWH Batch Id");
+                    Header."PeritusWH Pattern Code" := '';
+                    Header."PeritusWH Picked By" := '';
+                    Header."PeritusWH Claimed At" := 0DT;
+                    Header.Modify();
+                end;
+                Commit();
+                continue;
+            end;
+            Created += 1;
+            if Created >= Pattern."Order Count" then
+                OrdersDone := true;
+            ActLine.Reset();
             ActLine.SetRange("Activity Type", ActLine."Activity Type"::Pick);
             ActLine.SetRange("Whse. Document Type", ActLine."Whse. Document Type"::Shipment);
             ActLine.SetRange("Whse. Document No.", Header."No.");
             ActLine.ModifyAll("PeritusWH Batch Id", BatchId);
         until OrdersDone or (Candidates.Next() = 0);
         if Created = 0 then
-            Error(PickError);
+            if PickError <> '' then
+                Error(PickError)
+            else
+                Error('No orders are still available for pick pattern %1.', Pattern.Code);
     end;
 
     procedure ReleaseBatch(BatchId: Guid)

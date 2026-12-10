@@ -19,6 +19,7 @@ permissionset 91120 "PeritusWH Warehouse"
         codeunit "PeritusWH Pick Matching" = X,
         codeunit "PeritusWH Demo Data" = X,
         codeunit "PeritusWH Create Pick Doc" = X,
+        codeunit "PeritusWH Combined Pick" = X,
         codeunit "No. Series" = X,
         page "PeritusWH Pick Shipping Method" = X,
         page "PeritusWH Pick Request API" = X,

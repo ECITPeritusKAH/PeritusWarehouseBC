@@ -39,6 +39,7 @@ Hvert plukkmønster har følgende egenskaper:
 | Lokasjon | Lokasjonen mønsteret gjelder for. |
 | Antall ordre | Maksimalt antall ordre som plukkes samlet. Færre plukkes hvis det ikke finnes nok tilgjengelige. |
 | Beholdertype | Angir type plukkbeholder (fritekst), f.eks. kasse eller pall. |
+| Kassesone | Sone for nye BOX-hylleplasser ved styrt lager; sonen må ha en bin-type for forsendelse. |
 
 ### Filtre
 
@@ -85,6 +86,12 @@ Feilsituasjoner som håndteres:
 - Batch-ID mangler.
 
 Opprettelsen utføres med tabelllås slik at to plukkere ikke kan få samme ordre ved samtidig forespørsel.
+
+### Samlet plukk fra mønsterlisten i BC
+
+Handlingen **Create Combined Pick** oppretter ett standard lagerplukk for inntil mønsterets antall tilgjengelige leveranser. Hver leveranse får en egen BOX-hylleplass på leveransehodet og alle linjene; Place-linjene bruker samme hylleplass. Tomme og ledige BOX-hylleplasser gjenbrukes, og nye opprettes ved behov. Leveransen bokføres fra BOX-hylleplassen.
+
+Hele gjenstående antallet på alle valgte linjer må kunne plukkes. Assemble-to-order-linjer støttes ikke av denne handlingen. Handlingens arbeidsark `PWHBOX` må være tomt. Dette er en egen prosess og endrer ikke API-ets opprettelse av separate plukk per leveranse.
 
 ## 6. Integrasjon (API)
 
