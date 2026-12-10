@@ -2,7 +2,7 @@
   "id": "bd7588e6-6aed-4816-838e-34f1b7310a44",
   "name": "Peritus Warehouse - BC",
   "publisher": "ECIT Peritus AS",
-  "version": "1.0.0.1",
+  "version": "29.1.0.2",
   "brief": "API for Peritus Warehouse handheld app",
   "description": "API pages for the Peritus Warehouse Blazor app",
   "dependencies": [],
